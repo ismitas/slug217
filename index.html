@@ -34,7 +34,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white
 h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;resize:vertical}
 #mt td,#mt th{padding:6px 4px;font-size:15px}#mt td{font-weight:700;vertical-align:top}#mt .small{font-weight:400}.bt{display:flex;gap:8px;margin-top:6px}#bkOut table,#zOut table{width:100%;table-layout:fixed}#bkOut td,#zOut td{white-space:normal;font-size:14px;overflow-wrap:anywhere}.bt button{flex:1}ul{margin:4px 0;padding-left:18px}
 </style></head><body><main>
-<div class="card"><div class="row"><b style="font-size:30px;line-height:1">Slug .217</b><span class="small">38 gr · 949 fps · aprende de tus tiros · ángulo · mirage · v8.2</span></div></div>
+<div class="card"><div class="row"><b style="font-size:30px;line-height:1">Slug .217</b><span class="small">38 gr · 949 fps · aprende de tus tiros · ángulo · mirage · v8.3</span></div></div>
 <div class="card"><label>Distancia al blanco<span><input id="dist" inputmode="decimal"> <select id="unidad"><option value="yd">yd</option><option value="m">m</option></select></span></label>
 <label>Ángulo de tiro (°)<span class="small" style="flex:1;padding-left:6px">+ arriba · − abajo</span><input id="ang" inputmode="text" placeholder="0"></label><div class="small" id="oAng"></div></div>
 <div class="card" id="res">
@@ -135,7 +135,7 @@ h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;col
 <div class="g2"><button class="s" id="bTabla">Tabla de tiro</button><button class="s" id="bReg">Registro (0)</button>
 <button id="bExp">Exportar CSV</button><button class="s" id="bImp">Importar CSV</button>
 <button class="s" id="bMod" style="grid-column:1/3">Modelo aprendido</button>
-<button class="s" id="bSync" style="grid-column:1/3">Compartir datos con Claude</button></div>
+<button class="s" id="bEsp" style="grid-column:1/3">Exportar a la calculadora (ESP32)</button><button class="s" id="bSync" style="grid-column:1/3">Compartir datos con Claude</button></div>
 <input type="file" id="fImp" accept=".csv,text/csv,text/plain" style="display:none">
 </main>
 <div class="ov" id="vTabla"><button class="s" onclick="cerrar()">Cerrar</button><p class="small" id="tTit"></p><div class="sc"><table id="tb"></table></div></div>
@@ -233,7 +233,7 @@ function lassoCV(X,y){const n=X.length,k=X[0].length-1,Xs=X.map(r=>r.slice(1));
   const mse=err/n;if(!best||mse<best.mse-1e-12)best={mse,lam:cand}}
  const mse0=y.reduce((s,v)=>s+v*v,0)/n;
  if(best.lam===null)return{tipo:'nada',pred:()=>0,rmse_cv:Math.sqrt(best.mse),rmse_base:Math.sqrt(mse0)};
- const t=train(all,best.lam);return{tipo:'lasso',lam:best.lam,pred:x=>t.pred(x),rmse_cv:Math.sqrt(best.mse),rmse_base:Math.sqrt(mse0)}}
+ const t=train(all,best.lam);return{tipo:'lasso',lam:best.lam,pred:x=>t.pred(x),w:t.w,mu:t.mu,sd:t.sd,ym:t.ym,rmse_cv:Math.sqrt(best.mse),rmse_base:Math.sqrt(mse0)}}
 function condFila(f){const d=num(f.distancia_yd),mv=num(f.vel_salida_fps),er=num(f['elev_real_moa(+arriba)']);if(!isFinite(d)||!isFinite(mv)||!isFinite(er))return null;
  const o=v=>{const x=num(v);return isFinite(x)?x:null},med=/^(medida|qnh|altitud de densidad)/.test(String(f.origen_presion||'').toLowerCase());
  return{d,mv,cero:o(f.cero_yd)??50,sh:o(f.altura_mira_cm)??5.5,alt:o(f.altitud_m)??1080,temp:o(f.temp_c)??20,pres:med?o(f.presion_hpa_usada):null,
@@ -441,6 +441,34 @@ function guardar(){const msg=$('msg');if(!U){msg.textContent='Completa datos vá
  REG.push(f);if(!ls.set('slug217_registro',REG)){REG.pop();msg.textContent='No pude guardar en el teléfono. Exporta el CSV y libera espacio.';return}
  $('notas').value='';$('nGr').value='';$('rMirAng').value='';$('rMirH').value='';for(const w of['E','L']){$('ok'+w).checked=true;$('r'+w).classList.remove('on')}
  msg.textContent='Tiro #'+REG.length+' guardado · caída '+ee+' · lateral '+le+'. Modelo actualizado. Exporta el CSV al terminar.';cnt();apActualizar();compute();sincronizar(false)}
+// ===== Exportar a la calculadora ESP32: genera calibracion.h con la fisica calibrada, tu rifle y lo aprendido =====
+function calibracionH(){const c=readCfg(),q=x=>Number.isFinite(x)?String(+x.toPrecision(10)):'0',arr=a=>a.length?a.map(q).join(', '):'0',
+ n=new Date(),z=x=>String(x).padStart(2,'0'),gen=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+' '+z(n.getHours())+':'+z(n.getMinutes());
+ const RG={v:'R_V',cd:'R_CD',temp:'R_TEMP',hr:'R_HR',pres:'R_PRES',alt:'R_ALT',wv:'R_WV',wg:'R_WG',wvt:'R_WVT',cte:'R_CTE'};
+ const R=AP.res,usa=AP.listo&&$('apr').checked&&R;let h='';
+ const las=(e,nm)=>{const M=usa&&R[e]&&R[e].ok&&R[e].lz&&R[e].lz.tipo==='lasso'?R[e]:null;
+  if(!M){h+='static const bal::Rasgo '+nm+'_R[] = {bal::R_CTE};\nstatic const bal::real '+nm+'_W[] = {0}, '+nm+'_MU[] = {0}, '+nm+'_SD[] = {0};\n';return'{false, 0, '+nm+'_R, '+nm+'_W, '+nm+'_MU, '+nm+'_SD, 0}'}
+  const f=M.fin.slice(1).map(d=>'bal::'+RG[d[0]]),L=M.lz;
+  h+='static const bal::Rasgo '+nm+'_R[] = {'+(f.length?f.join(', '):'bal::R_CTE')+'};\nstatic const bal::real '+nm+'_W[] = {'+arr(L.w)+'}, '+nm+'_MU[] = {'+arr(L.mu)+'}, '+nm+'_SD[] = {'+arr(L.sd)+'};\n';
+  return'{true, '+f.length+', '+nm+'_R, '+nm+'_W, '+nm+'_MU, '+nm+'_SD, '+q(L.ym)+'}'};
+ const cv=las('v','CV'),cl=las('l','CL'),mo=+$('prio').value,useL=AP.listo&&$('apr').checked;
+ const loc=(mo&&AP.loc?AP.loc:[]).filter(p=>!(p.fh<'2026-10-26'||Math.abs(p.cero-c.cero)>.5||Math.abs(p.sh-c.sh)>.05));
+ h+='static const bal::PuntoLocal LOC[] = {'+(loc.length?loc.map(p=>'{'+q(p.d)+', '+q(p.mv)+', '+q(useL?p.rl:p.r0)+'}').join(', '):'{0, 0, 0}')+'};\n';
+ const m=usa?R.m:{temp:0,hr:0,pu:0,alt:0},giro=c.giro==='Derecha'?1:c.giro==='No considerar'?2:0;
+ return '// calibracion.h · generado por la app slug217 '+'v8.3'+' el '+gen+' · '+REG.length+' tiros registrados\n'+
+ '// NO editar a mano: se vuelve a generar con el boton "Exportar a la calculadora (ESP32)" de la app.\n#pragma once\n#include "balistica.h"\nnamespace cal {\n'+
+ 'static const bal::real MACH[] = {'+arr(MACH)+'};\nstatic const bal::real CD[] = {'+arr(CD)+'};\n'+
+ 'static const bal::Proyectil PROY = {38, 5.5, '+MACH.length+', MACH, CD, '+q(AJ.factor_cd)+', '+q(AJ.mv_referencia_fps)+', '+q(AJ.mv_efectiva_fps)+', '+q(SG)+', '+q(LC)+'};\n'+h+
+ 'static const bal::Aprendizaje APR = {'+(usa?'true':'false')+', '+mo+', '+q(m.temp)+', '+q(m.hr)+', '+q(m.pu)+', '+q(m.alt)+', '+cv+', '+cl+', '+(loc.length)+', LOC};\n'+
+ '// rifle: velocidad fps, cero yd, altura de mira cm, click MOA, factor de viento, giro (0 izq, 1 der, 2 no)\n'+
+ 'static const bal::Rifle RIFLE = {'+q(c.mv)+', '+q(c.cero)+', '+q(c.sh)+', '+q(c.clic)+', '+q(c.fv)+', '+giro+'};\n'+
+ 'static const bal::real ALTITUD_M = '+q(c.alt)+';\nstatic const bal::real RHO_REF = '+q(AJ.rho_ref)+';\nstatic const int RANGO_MIN_YD = '+AJ.rango_valido_yd[0]+', RANGO_MAX_YD = '+AJ.rango_valido_yd[1]+';\n'+
+ 'static const char* GENERADO = "'+gen+' / '+REG.length+' tiros";\n}  // namespace cal\n'}
+async function exportarESP32(){let txt;try{txt=calibracionH()}catch(e){$('msg').textContent='Revisa los datos de la calculadora antes de exportar.';return}
+ const file=new File([txt],'calibracion.h',{type:'text/plain'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+ $('msg').textContent='calibracion.h listo: cópialo a la carpeta src del programa de la ESP32 y vuelve a cargarlo.'}
 function cnt(){$('bReg').textContent='Registro ('+REG.length+')'}
 function csv(){return'\ufeff'+COLS.join(';')+'\n'+REG.map(f=>COLS.map(k=>f[k]??'').join(';')).join('\n')+'\n'}
 async function exportar(){if(!REG.length){$('msg').textContent='Aún no hay tiros guardados.';return}
@@ -465,7 +493,7 @@ async function sincronizar(manual){const o=$('oSync');if(!ls.get('slug217_ghtok'
  if(!navigator.onLine){ls.set('slug217_ghpend',true);o.textContent='Sin señal: queda pendiente y se sube cuando vuelva internet.';estadoSync();return}
  if(SYNC)return;SYNC=true;o.textContent='Subiendo…';
  try{await ghPut('datos/registro_tiros.csv',csv(),'Registro: '+REG.length+' tiros');
-  await ghPut('datos/config.json',JSON.stringify({version:'v8',subido:new Date().toISOString(),n_tiros:REG.length,cfg:cfg(),ajuste:AJ},null,1),'Configuración actual');
+  await ghPut('datos/config.json',JSON.stringify({version:'v8.3',subido:new Date().toISOString(),n_tiros:REG.length,cfg:cfg(),ajuste:AJ},null,1),'Configuración actual');
   ls.set('slug217_ghpend',false);ls.set('slug217_ghult',new Date().toLocaleString('es-CL'));o.textContent='Listo: '+REG.length+' tiros subidos ('+ls.get('slug217_ghult')+').'}
  catch(e){ls.set('slug217_ghpend',true);o.textContent='No se pudo subir: '+e.message+'. Queda pendiente.'}
  SYNC=false;estadoSync()}
@@ -618,7 +646,7 @@ function zAire(){const e=$('zAire');if(!e)return;try{const c=readCfg(),P=c.pres|
  $('lect').addEventListener('input',lecturas);$('bLect').onclick=usarLect;$('bGps').onclick=aquiAhora;$('bPrep').onclick=preparar;$('bUsarL').onclick=usarLugar;$('bBorL').onclick=borrarLugar;$('lfecha').value=hoy();lugPintar();
  $('zRef').value=ls.get('slug217_zref')||fmt(AJ.mv_referencia_fps,0);$('zRef').addEventListener('change',()=>ls.set('slug217_zref',$('zRef').value));$('bCero').onclick=cambioCero;
  {const B=ls.get('slug217_mov');if(B){$('bkMoa').value=B.m||'';$('bkT').value=B.t||'';$('bkDir').value=B.d||'RL';$('bkLag').value=B.l||''}['bkMoa','bkT','bkDir','bkLag'].forEach(i=>$(i).addEventListener('input',blanco));$('bkDir').addEventListener('change',blanco)}
- $('guardar').onclick=guardar;$('bTabla').onclick=tabla;$('bReg').onclick=verReg;$('bExp').onclick=exportar;$('bImp').onclick=()=>$('fImp').click();
+ $('guardar').onclick=guardar;$('bTabla').onclick=tabla;$('bReg').onclick=verReg;$('bExp').onclick=exportar;$('bEsp').onclick=exportarESP32;$('bImp').onclick=()=>$('fImp').click();
  $('fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=importar(await f.text());$('msg').textContent=n+' tiros nuevos importados.';e.target.value=''};
  $('bDel').onclick=()=>{if(REG.length&&confirm('¿Borrar el último tiro? No se puede deshacer.')){REG.pop();ls.set('slug217_registro',REG);cnt();apActualizar();compute();verReg();sincronizar(false)}};
  $('bSync').onclick=()=>{$('ghTok').value=ls.get('slug217_ghtok')||'';$('ghRepo').value=ls.get('slug217_ghrepo')||'ismitas/slug217';$('ghAuto').checked=ls.get('slug217_ghauto')!==false;
