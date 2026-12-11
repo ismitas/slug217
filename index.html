@@ -34,7 +34,7 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white
 h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;resize:vertical}
 #mt td,#mt th{padding:6px 4px;font-size:15px}#mt td{font-weight:700;vertical-align:top}#mt .small{font-weight:400}.bt{display:flex;gap:8px;margin-top:6px}#bkOut table,#zOut table{width:100%;table-layout:fixed}#bkOut td,#zOut td{white-space:normal;font-size:14px;overflow-wrap:anywhere}.bt button{flex:1}ul{margin:4px 0;padding-left:18px}
 </style></head><body><main>
-<div class="card"><div class="row"><b style="font-size:30px;line-height:1">Slug .217</b><span class="small">38 gr · 949 fps · aprende de tus tiros · ángulo · mirage · v8.3</span></div></div>
+<div class="card"><div class="row"><b style="font-size:30px;line-height:1">Slug .217</b><span class="small">38 gr · 949 fps · aprende de tus tiros · ángulo · mirage · v8.7</span></div></div>
 <div class="card"><label>Distancia al blanco<span><input id="dist" inputmode="decimal"> <select id="unidad"><option value="yd">yd</option><option value="m">m</option></select></span></label>
 <label>Ángulo de tiro (°)<span class="small" style="flex:1;padding-left:6px">+ arriba · − abajo</span><input id="ang" inputmode="text" placeholder="0"></label><div class="small" id="oAng"></div></div>
 <div class="card" id="res">
@@ -44,6 +44,7 @@ h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;col
 <div class="row"><span class="k">Viento alta (ráfaga)</span><span class="v a" id="oPeak">–</span></div>
 <div class="small" id="oInfo" style="margin-top:6px"></div><div class="warn" id="oAviso"></div>
 <label class="ck small" style="margin-top:4px"><input type="checkbox" id="apr" checked> Aplicar lo aprendido de mis tiros</label>
+<details class="small" style="margin:4px 0"><summary>🔧 Mantención del rifle</summary><p style="margin:4px 0">Si limpiaste, cambiaste la válvula, la mira o la montura, regístralo. La app ablanda la confianza en los tiros de antes, espera que el rifle se asiente y luego estima la curva nueva y te muestra cuánto cambió (en «Ver modelo»).</p><label>Fecha (si fue antes)<input id="mFecha" type="datetime-local" style="width:60%"></label><label>Nota<input id="mNota" style="width:60%;text-align:left" placeholder="limpieza, válvula…"></label><label>Tiros de asentamiento<input id="mAs" inputmode="numeric" style="width:60px"></label><label>Tiros para estimar la curva nueva<input id="mNe" inputmode="numeric" style="width:60px"></label><button class="s" id="bMant" style="width:100%">Registrar mantención ahora</button><div id="oMant" style="margin-top:4px"></div></details>
 <label class="small">Prioridad a mis tiros en la caída<select id="prio" style="min-width:0"><option value="2" selected>Máxima</option><option value="1">Normal</option><option value="0">No</option></select></label><div class="small" id="oApr"></div></div>
 <div class="card"><b>Modo match · varias distancias</b>
 <label>Distancias<span id="mU" class="small" hidden></span><input id="mDist" inputmode="text" style="width:62%;text-align:left" placeholder="85 120 150 200 235"></label>
@@ -99,7 +100,12 @@ h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;col
 <label>Desviación estándar (fps)<input id="zSd" inputmode="decimal" placeholder="8"></label>
 <label>Velocidad con la que hiciste el cero en casa<input id="zRef" inputmode="decimal"></label>
 <button id="bCero" style="width:100%;margin-top:6px">Estimar velocidad de hoy</button>
-<div id="zOut" style="margin-top:8px"></div></details>
+<div id="zOut" style="margin-top:8px"></div>
+<b class="small" style="display:block;margin-top:12px">4 · Varias distancias: estimar la velocidad con tus correcciones</b>
+<p class="small" style="margin:2px 0 4px">Escribe distancia:corrección real en MOA, con el signo que muestra la app (negativo = ↓ ABAJO, los números crecen). Ej.: <i>25:0,75 65:-1 75:-4,75 100:-13,5</i>. Usa el aire de arriba. La curva resultante es siempre física: el balín solo cae y se frena.</p>
+<input id="zPts" style="width:100%;text-align:left" placeholder="65:-3,5 100:-13,25" autocomplete="off">
+<button class="s" id="bVelPts" style="width:100%;margin-top:6px">Estimar velocidad con estas correcciones</button>
+<div id="zPtsOut" style="margin-top:8px"></div></details>
 <details id="dMov"><summary>Blanco en movimiento</summary>
 <p class="small" style="margin:0 0 6px">Supone que el blanco va a velocidad pareja mientras va hacia un lado. Usa la distancia de arriba y el aire, la velocidad y el viento de la app.</p>
 <label>Recorrido en la retícula (MOA)<input id="bkMoa" inputmode="decimal" placeholder="10"></label>
@@ -140,12 +146,12 @@ h3{margin:14px 0 4px;font-size:17px}.g{color:var(--ok)}textarea{font:inherit;col
 </main>
 <div class="ov" id="vTabla"><button class="s" onclick="cerrar()">Cerrar</button><p class="small" id="tTit"></p><div class="sc"><table id="tb"></table></div></div>
 <div class="ov" id="vMod"><button class="s" onclick="cerrar()">Cerrar</button><h2 style="margin:10px 0 4px">Modelo aprendido con tus tiros</h2><div id="mb"></div></div>
-<div class="ov" id="vSync"><button class="s" onclick="cerrar()">Cerrar</button><h2 style="margin:10px 0 4px">Compartir datos con Claude</h2>
-<p class="small">Sube tu registro de tiros a tu repositorio de GitHub (<b>datos/registro_tiros.csv</b> y <b>datos/config.json</b>). Desde ahí Claude puede leerlo y analizarlo en cualquier conversación. Se sube solo cada vez que guardas, borras o importas tiros; sin señal queda pendiente y se sube cuando vuelve internet.</p>
+<div class="ov" id="vSync"><button class="s" onclick="cerrar()">Cerrar</button><h2 style="margin:10px 0 4px">Memoria compartida</h2>
+<p class="small">Todas las copias de la app (el ícono del iPhone, Safari, el PC) comparten <b>un solo registro de tiros</b>, guardado en tu GitHub (<b>datos/registro_tiros.csv</b>). Cada copia lo junta con lo suyo al abrirse, al volver a la app, cada minuto y al guardar o borrar un tiro. Sin señal queda pendiente. Claude también lo puede leer. <b>Pega el token una vez en cada copia.</b></p>
 <label>Token de GitHub<input id="ghTok" type="password" autocomplete="off" spellcheck="false" style="width:62%;text-align:left"></label>
 <label>Repositorio<input id="ghRepo" autocomplete="off" spellcheck="false" style="width:62%;text-align:left"></label>
-<label class="ck small"><input type="checkbox" id="ghAuto" checked> Subir solo al guardar cada tiro</label>
-<div class="g2" style="margin-top:8px"><button id="bSyncYa">Subir ahora</button><button class="s" id="bSyncOlv">Olvidar token</button></div>
+<label class="ck small"><input type="checkbox" id="ghAuto" checked> Sincronizar solo</label>
+<div class="g2" style="margin-top:8px"><button id="bSyncYa">Sincronizar ahora</button><button class="s" id="bSyncOlv">Olvidar token</button></div>
 <div class="small" id="oSync" style="margin-top:8px"></div>
 <p class="small">El token queda guardado solo en este teléfono. Tu repositorio es público: el registro queda visible para quien entre a él.</p></div>
 <div class="ov" id="vReg"><div class="g2"><button class="s" onclick="cerrar()">Cerrar</button><button class="s" id="bDel">Borrar último tiro</button></div><p class="small" id="rTit"></p><div class="sc"><table id="rb"></table></div></div>
@@ -222,16 +228,18 @@ function mco(X,y,nombres){const n=X.length,k=X[0].length,XtX=[],Xty=[];
 function lassoFit(Z,y,lam){const n=Z.length,k=n?Z[0].length:0,w=new Array(k).fill(0),r=y.slice();
  for(let it=0;it<300;it++){let ch=0;for(let j=0;j<k;j++){let rho=0;for(let i=0;i<n;i++)rho+=Z[i][j]*(r[i]+Z[i][j]*w[j]);rho/=n;
   const nu=Math.sign(rho)*Math.max(Math.abs(rho)-lam,0);if(nu!==w[j]){const d=nu-w[j];for(let i=0;i<n;i++)r[i]-=Z[i][j]*d;ch=Math.max(ch,Math.abs(d));w[j]=nu}}if(ch<1e-7)break}return w}
-function lassoCV(X,y){const n=X.length,k=X[0].length-1,Xs=X.map(r=>r.slice(1));
- function train(idx,lam){const mu=[],sd=[];for(let j=0;j<k;j++){let m=0;for(const i of idx)m+=Xs[i][j];m/=idx.length;let v=0;for(const i of idx)v+=(Xs[i][j]-m)**2;v/=idx.length;mu.push(m);sd.push(v>1e-18?Math.sqrt(v):0)}
-  let ym=0;for(const i of idx)ym+=y[i];ym/=idx.length;const Z=idx.map(i=>Xs[i].map((x,j)=>sd[j]?(x-mu[j])/sd[j]:0)),w=k?lassoFit(Z,idx.map(i=>y[i]-ym),lam):[];
+// v8.6: Lasso PONDERADO (wt por tiro: prioridad a la ultima sesion y tamano del grupo). Medias, desviaciones y error de
+// validacion cruzada ponderados; las filas se escalan por raiz(peso) para que la descomposicion sea minimos cuadrados ponderados.
+function lassoCV(X,y,wt){const n=X.length,k=X[0].length-1,Xs=X.map(r=>r.slice(1)),W=wt&&wt.length===n?wt:X.map(()=>1);
+ function train(idx,lam){const sw=idx.reduce((a,i)=>a+W[i],0),mu=[],sd=[];for(let j=0;j<k;j++){let m=0;for(const i of idx)m+=W[i]*Xs[i][j];m/=sw;let v=0;for(const i of idx)v+=W[i]*(Xs[i][j]-m)**2;v/=sw;mu.push(m);sd.push(v>1e-18?Math.sqrt(v):0)}
+  let ym=0;for(const i of idx)ym+=W[i]*y[i];ym/=sw;const sc=idx.map(i=>Math.sqrt(W[i]*idx.length/sw)),Z=idx.map((i,q)=>Xs[i].map((x,j)=>sd[j]?sc[q]*(x-mu[j])/sd[j]:0)),w=k?lassoFit(Z,idx.map((i,q)=>sc[q]*(y[i]-ym)),lam):[];
   return{pred:x=>ym+w.reduce((s,wj,j)=>s+(sd[j]?wj*(x[j]-mu[j])/sd[j]:0),0),w,mu,sd,ym}}
  const all=[...Array(n).keys()],b0=train(all,0);let lmax=0;
- for(let j=0;j<k;j++)if(b0.sd[j]){let s=0;for(const i of all)s+=(Xs[i][j]-b0.mu[j])/b0.sd[j]*(y[i]-b0.ym);lmax=Math.max(lmax,Math.abs(s/n))}
+ const swa=all.reduce((a,i)=>a+W[i],0);for(let j=0;j<k;j++)if(b0.sd[j]){let s=0;for(const i of all)s+=W[i]*(Xs[i][j]-b0.mu[j])/b0.sd[j]*(y[i]-b0.ym);lmax=Math.max(lmax,Math.abs(s/swa))}
  const grid=lmax>0?[...Array(15).keys()].map(g=>lmax*Math.pow(.001,g/14)):[0];let best=null;
- for(const cand of[null].concat(grid)){let err=0;for(const i of all){const pi=cand===null?0:train(all.filter(j=>j!==i),cand).pred(Xs[i]);err+=(y[i]-pi)**2}
-  const mse=err/n;if(!best||mse<best.mse-1e-12)best={mse,lam:cand}}
- const mse0=y.reduce((s,v)=>s+v*v,0)/n;
+ for(const cand of[null].concat(grid)){let err=0;for(const i of all){const pi=cand===null?0:train(all.filter(j=>j!==i),cand).pred(Xs[i]);err+=W[i]*(y[i]-pi)**2}
+  const mse=err/swa;if(!best||mse<best.mse-1e-12)best={mse,lam:cand}}
+ const mse0=y.reduce((s,v,i)=>s+W[i]*v*v,0)/swa;
  if(best.lam===null)return{tipo:'nada',pred:()=>0,rmse_cv:Math.sqrt(best.mse),rmse_base:Math.sqrt(mse0)};
  const t=train(all,best.lam);return{tipo:'lasso',lam:best.lam,pred:x=>t.pred(x),w:t.w,mu:t.mu,sd:t.sd,ym:t.ym,rmse_cv:Math.sqrt(best.mse),rmse_base:Math.sqrt(mse0)}}
 function condFila(f){const d=num(f.distancia_yd),mv=num(f.vel_salida_fps),er=num(f['elev_real_moa(+arriba)']);if(!isFinite(d)||!isFinite(mv)||!isFinite(er))return null;
@@ -242,14 +250,14 @@ function condFila(f){const d=num(f.distancia_yd),mv=num(f.vel_salida_fps),er=num
   fuente:String(f.fuente_viento||'anemometro'),mirA:o(f.mirage_ang_deg),mirH:String(f.mirage_hacia||'').trim(),ses:String(f.fecha_hora||'').slice(0,10),ng:Math.max(1,Math.round(o(f.n_grupo)||1))}}
 function rasgos(c){const ratio=AJ.mv_efectiva_fps/AJ.mv_referencia_fps,f0=AJ.factor_cd,x=c.d*YD,inc=c.ang||0,xm=c.d+2,dt=AP.DT;
  // tiro inclinado: misma integracion del libro (Litz cap. 4), todo a la distancia real (x)
- const elev=(mv,f)=>-tray(mv*ratio,c.cero,c.sh,c.alt,c.temp,f,[0,0],c.pres,c.hr,dt,xm,null,inc).punto(x).moa;
- const e0=elev(c.mv,f0),sv=(elev(c.mv+10,f0)-e0)/10,scd=elev(c.mv,f0*1.1)-e0,t0=tray(c.mv,c.cero,c.sh,c.alt,c.temp,1,[0,0],c.pres,c.hr,dt,xm,null,inc),p0=t0.punto(x),p0v=p0;
+ const elev=(mv,f,sh=c.sh)=>-tray(mv*ratio,c.cero,sh,c.alt,c.temp,f,[0,0],c.pres,c.hr,dt,xm,null,inc).punto(x).moa;
+ const e0=elev(c.mv,f0),sv=(elev(c.mv+10,f0)-e0)/10,scd=elev(c.mv,f0*1.1)-e0,ssh=elev(c.mv,f0,c.sh+1)-e0,t0=tray(c.mv,c.cero,c.sh,c.alt,c.temp,1,[0,0],c.pres,c.hr,dt,xm,null,inc),p0=t0.punto(x),p0v=p0;
  let pw=p0,pwv=p0v,wz=0;if(c.viento){const w=comp(c.viento,c.dir);wz=w[1];const tw=tray(c.mv,c.cero,c.sh,c.alt,c.temp,1,w,c.pres,c.hr,dt,xm,null,inc);pw=tw.punto(x);pwv=pw}
  const gno=c.giro==='No considerar',gder=c.giro==='Derecha',salto=(c.viento&&!gno)?jump(wz,gder):0;let lg=0;
  if(!gno){const x0=c.cero*YD;lg=spin(p0.t,x,gder)-spin(t0.punto(x0).t,x0,gder)}
- return{eb:e0-(pwv.moa-p0v.moa)-salto,sv,scd,wv:-pw.lat,wg:-lg,lb:-pw.lat-lg}}
+ return{eb:e0-(pwv.moa-p0v.moa)-salto,sv,scd,ssh,wv:-pw.lat,wg:-lg,lb:-pw.lat-lg}}
 const DV=[['cte','Corrimiento fijo de la mira','MOA',(r,c,m)=>1,null],['v','Error medio de velocidad','fps',(r,c,m)=>r.sv,null],
- ['cd','Error medio del arrastre','×10 % arrastre',(r,c,m)=>r.scd,null],['temp','Velocidad según temperatura','fps por °C',(r,c,m)=>r.sv*(c.temp-m.temp),'temp'],
+ ['cd','Error medio del arrastre','×10 % arrastre',(r,c,m)=>r.scd,null],['sh','Altura de mira efectiva (montura, válvula, paralaje)','cm',(r,c,m)=>r.ssh??0,null],['temp','Velocidad según temperatura','fps por °C',(r,c,m)=>r.sv*(c.temp-m.temp),'temp'],
  ['hr','Humedad (efecto extra)','×10 % arr. / 10 pts',(r,c,m)=>r.scd*(c.hr-m.hr)/10,'hr'],['pres','Presión (efecto extra)','×10 % arr. / 10 hPa',(r,c,m)=>r.scd*((c.pu??m.pu)-m.pu)/10,'pu'],
  ['alt','Altitud (efecto extra)','×10 % arr. / 100 m',(r,c,m)=>r.scd*(c.alt-m.alt)/100,'alt']];
 const DL=[['cte','Corrimiento lateral fijo de la mira','MOA',(r,c,m)=>1,null],['wv','Error del viento (factor − 1)','fracción',(r,c,m)=>r.wv,'wv'],
@@ -268,16 +276,40 @@ function apDiseno(defs,datos,m){const usadas=[],desc=[];
    N=XtX.map((r,i)=>r.map((v,j)=>v/(dg[i]*dg[j]))),inv=apInv(N);
   if(!inv||Math.max(...inv.map((r,i)=>Math.abs(r[i])))>1e4){desc.push([it[1],'se confunde con otra variable (colineal)']);continue}fin.push(it)}
  return{fin,X:datos.map(([r,c])=>fin.map(d=>d[3](r,c,m))),desc}}
+// ===== Mantención del rifle (v8.7) =====
+// Despues de una mantencion la curva puede cambiar. Fases: 'asentando' (los primeros N tiros no se usan), 'esperando'
+// (se ablanda la confianza en los tiros viejos: pesan la mitad) y 'nueva' (hay suficientes tiros: se estima el cambio con
+// variables de quiebre: cero, velocidad y altura efectiva despues de la mantencion).
+const DPOST=[['p_cte','Cambio por mantención: cero','MOA',(r,c,m)=>c.post?1:0,null],['p_v','Cambio por mantención: velocidad','fps',(r,c,m)=>(c.post?1:0)*r.sv,null],
+ ['p_sh','Cambio por mantención: altura efectiva','cm',(r,c,m)=>(c.post?1:0)*(r.ssh??0),null]];
+const mantList=()=>(ls.get('slug217_mant')||[]).slice().sort((a,b)=>a.f<b.f?-1:1),mantCfg=()=>({asent:Math.max(0,+(ls.get('slug217_mant_asent')??5)),nest:Math.max(3,+(ls.get('slug217_mant_nest')??6))});
+function apMant(dv){const L=mantList();if(!L.length)return{fase:'ninguna'};const M=L[L.length-1],k=mantCfg();
+const post=dv.filter(([,c])=>c.fh>M.f&&!c.anc).sort((a,b)=>a[1].fh<b[1].fh?-1:1);post.forEach(([,c],i)=>{c.asent=i<k.asent});
+ const usados=post.filter(([,c])=>!c.asent),dist=new Set(usados.map(([,c])=>Math.round(c.d/10))).size;
+ return{f:M.f,nota:M.nota,n:post.length,nu:usados.length,dist,k,fase:post.length<k.asent?'asentando':(usados.length>=k.nest&&dist>=2?'nueva':'esperando')}}
 function apActualizar(){try{const dv=[],dl=[];
- for(const f of REG){const c=condFila(f);if(!c||!c.usar||Math.abs(c.d-c.cero)<.5)continue;const r=apRasgos(c);dv.push([r,c]);if(c.lr!==null)dl.push([r,c])}
+ const moP=+$('prio').value;let ultC=null;
+ for(const f of REG){const c=condFila(f);if(!c||!c.usar)continue;if(!ultC||c.fh>ultC.fh)ultC=c;if(Math.abs(c.d-c.cero)<.5)continue;const r=apRasgos(c);dv.push([r,c]);if(c.lr!==null)dl.push([r,c])}
+ // con prioridad: el cero de la ultima sesion es 0 por definicion (ancla), asi la curva ajustada sigue pasando por tu cero
+ if(moP&&ultC){const c=Object.assign({},ultC,{d:ultC.cero,er:0,lr:null,ng:Math.max(2,ultC.ng||1),anc:true});dv.push([apRasgos(c),c])}
  const med=k=>{const v=dv.map(([,c])=>c[k]).filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
  const m={temp:med('temp'),hr:med('hr'),pu:med('pu'),alt:med('alt')},res={m,nv:dv.length,nl:dl.length};
  AP.loc=dv.map(([r,c])=>({fh:c.fh,d:c.d,mv:c.mv,cero:c.cero,sh:c.sh,er:c.er,r0:c.er-r.eb,rl:c.er-r.eb}));
- for(const[eje,defs,datos,yf]of[['v',DV,dv,(r,c)=>c.er-r.eb],['l',DL,dl,(r,c)=>c.lr-r.lb]]){
+ // con prioridad a mis tiros, la caida se ajusta solo con los parametros de la curva fisica (cero, velocidad, arrastre y altura de mira efectiva)
+ // presion y altitud estan muy correlacionadas: se usa solo una (la presion usada, que ya incluye la altitud cuando no se midio)
+ const MANT=apMant(dv),DVb=DV.filter(d=>d[0]!=='alt').concat(MANT.fase==='nueva'?DPOST:[]);
+ const DVu=+$('prio').value?DVb.filter(d=>['cte','v','cd','sh','temp','hr','pres','p_cte','p_v','p_sh'].includes(d[0])):DVb;
+ if(MANT.fase==='nueva')for(const[,c]of dv)c.post=c.fh>MANT.f?1:0;
+ for(const[eje,defs,datos,yf]of[['v',DVu,dv,(r,c)=>c.er-r.eb],['l',DL,dl,(r,c)=>c.lr-r.lb]]){
   if(datos.length<AP.MIN_MCO){res[eje]={ok:false,motivo:'faltan tiros (hay '+datos.length+', se necesitan '+AP.MIN_MCO+')'};continue}
   const y=datos.map(([r,c])=>yf(r,c)),{fin,X,desc}=apDiseno(defs,datos,m);
-  const sw=datos.map(([,c])=>Math.sqrt(c.ng)),ngm=datos.reduce((a,[,c])=>a+1/c.ng,0)/datos.length;
-  res[eje]={ok:true,n:datos.length,ngm,ntir:datos.reduce((a,[,c])=>a+c.ng,0),fin,desc,mco:fin.length?mco(X.map((row,i)=>row.map(v=>v*sw[i])),y.map((v,i)=>v*sw[i]),fin.map(d=>d[1])):null,lz:datos.length>=AP.MIN_CORR?lassoCV(X,y):null};
+  // prioridad a mis tiros (v8.6): no mueve puntos sueltos; da mas peso a la ultima sesion en el ajuste, y el ajuste mueve TODA la curva
+  const mo=+$('prio').value,ult=datos.reduce((a,[,c])=>c.ses>a?c.ses:a,''),pw0=c=>c.ses===ult?1:(mo===2?.25:mo===1?.6:1);
+  // mantencion: tiros de asentamiento pesan casi nada; mientras se espera, los tiros de antes de la mantencion pesan la mitad
+  const pw=c=>pw0(c)*(c.asent?.02:1)*(MANT.fase==='esperando'&&MANT.f&&c.fh<MANT.f?.5:1),wt=datos.map(([,c])=>pw(c)*c.ng);
+  const sw=wt.map(Math.sqrt),ngm=datos.reduce((a,[,c])=>a+1/c.ng,0)/datos.length;
+  res[eje]={ok:true,n:datos.length,ngm,ntir:datos.reduce((a,[,c])=>a+c.ng,0),fin,desc,mco:fin.length?mco(X.map((row,i)=>row.map(v=>v*sw[i])),y.map((v,i)=>v*sw[i]),fin.map(d=>d[1])):null,lz:datos.length>=AP.MIN_CORR?lassoCV(X,y,wt):null,wt};
+  if(eje==='v')res.mant=MANT;
   if(eje==='v'&&res.v.lz&&res.v.lz.tipo==='lasso')AP.loc.forEach((p,i)=>p.rl=y[i]-res.v.lz.pred(X[i].slice(1)))}
  if(res.v.ok&&res.l.ok&&res.v.mco&&res.l.mco){const iv=new Map(dv.map(([,c],i)=>[c,i])),pr=dl.filter(([,c])=>iv.has(c)).map(([,c],j)=>[res.v.mco.resid[iv.get(c)],res.l.mco.resid[j]]);
   if(pr.length>=4){const a=pr.map(p=>p[0]),b=pr.map(p=>p[1]),ma=a.reduce((s,v)=>s+v,0)/a.length,mb=b.reduce((s,v)=>s+v,0)/b.length,
@@ -311,13 +343,25 @@ function mirModelo(dl){const fil=[];for(const[r,c]of dl){if(c.mirA==null||!c.mir
   out.comp={n:amb.length,mira:r2(amb.map(f=>[1,f.x])),anem:r2(amb.map(f=>[1,f.anem])),ambos:r2(amb.map(f=>[1,f.x,f.anem])),fil:amb}}
  return out}
 function apCorr(c,vk,dyd){if(!AP.listo||!$('apr').checked||!AP.res)return[0,0];const R=AP.res,act=['v','l'].filter(e=>R[e].ok&&R[e].lz&&R[e].lz.tipo==='lasso');
- if(!act.length)return[0,0];const cc={d:dyd,mv:c.mv,cero:c.cero,sh:c.sh,alt:c.alt,temp:c.temp,pres:c.pres,pu:c.pres||atm(c.alt,c.temp,null,0).p/100,hr:c.hr,viento:vk,dir:c.dir,giro:c.giro},r=rasgos(cc);
- return['v','l'].map(e=>{const M=R[e];if(!act.includes(e))return 0;const x=M.fin.map(d=>d[3](r,cc,R.m));return M.lz.pred(x.slice(1))})}
+ if(!act.length)return[0,0];const cc={d:dyd,mv:c.mv,cero:c.cero,sh:c.sh,alt:c.alt,temp:c.temp,pres:c.pres,pu:c.pres||atm(c.alt,c.temp,null,0).p/100,hr:c.hr,viento:vk,dir:c.dir,giro:c.giro,post:R.mant&&R.mant.fase==='nueva'?1:0},r=rasgos(cc);
+ const P=(rr,c2)=>['v','l'].map(e=>{const M=R[e];if(!act.includes(e))return 0;const x=M.fin.map(d=>d[3](rr,c2,R.m));return M.lz.pred(x.slice(1))});
+ const o=P(r,cc);
+ // con prioridad: la curva ajustada se vuelve a "cerar" en tu distancia de cero (el cero siempre queda en 0)
+ if(+$('prio').value&&act.includes('v')){const c0=Object.assign({},cc,{d:c.cero});o[0]-=P(rasgos(c0),c0)[0]}
+ return o}
 // Prioridad a mis tiros: lo que el modelo aun no explica en tus tiros (residuo) se suma segun la cercania en distancia.
 // Peso gaussiano por distancia; k0 = cuanto se confia en el modelo cuando hay pocos tiros cerca. Lejos de tus tiros -> no cambia nada.
-function apLocal(c,dyd){const mo=+$('prio').value;if(!mo||!AP.loc)return 0;const h=mo===2?Math.max(1,.02*dyd):Math.max(2,.06*dyd),k0=mo===2?.05:.3,useL=AP.listo&&$('apr').checked;
- let sw=0,sr=0;for(const p of AP.loc){if(p.fh<'2026-10-26'||Math.abs(p.cero-c.cero)>.5||Math.abs(p.sh-c.sh)>.05)continue;const w=Math.exp(-.5*((p.d-dyd)/h)**2)*Math.exp(-.5*((p.mv-c.mv)/20)**2);if(w<1e-4)continue;sw+=w;sr+=w*(useL?p.rl:p.r0)}
- return sw?sr/(sw+k0):0}
+// Prioridad a mis tiros (v8.5): curva SUAVE. Los residuos (real - modelo) se agrupan por distancia (los tiros de la
+// ultima sesion pesan mas con prioridad maxima), se ancla el cero en 0 y se interpola en linea recta entre grupos.
+// Asi la tabla pasa por tus datos sin picos (antes un nucleo muy angosto dejaba saltos entre distancias medidas).
+function apNodos(c){const mo=+$('prio').value,useL=AP.listo&&$('apr').checked,k0=mo===2?.05:.3;
+ const ps=(AP.loc||[]).filter(p=>!(p.fh<'2026-10-26'||Math.abs(p.cero-c.cero)>.5||Math.abs(p.sh-c.sh)>.05));if(!ps.length)return[];
+ const ult=ps.reduce((a,p)=>p.fh>a?p.fh:a,'').slice(0,10);
+ const pts=ps.map(p=>({d:p.d,r:useL?p.rl:p.r0,w:(mo===2&&p.fh.slice(0,10)!==ult?.25:1)*Math.exp(-.5*((p.mv-c.mv)/20)**2)})).filter(p=>p.w>1e-4);
+ pts.push({d:c.cero,r:0,w:1.5});pts.sort((a,b)=>a.d-b.d);
+ const N=[];let g=null;for(const p of pts){if(g&&p.d-g.d0<=Math.max(2,.03*p.d)){g.sw+=p.w;g.sd+=p.w*p.d;g.sr+=p.w*p.r}else{g={d0:p.d,sw:p.w,sd:p.w*p.d,sr:p.w*p.r};N.push(g)}}
+ return N.map(g=>({d:g.sd/g.sw,r:g.sr/(g.sw+k0)}))}
+function apLocal(c,dyd){return 0}   // v8.6: ya no hay correcciones locales; la prioridad pesa en el ajuste global (curva fisica completa)
 function misTiros(c,dyd){if(!AP.loc)return'';const v=AP.loc.filter(p=>Math.abs(p.d-dyd)<=1&&Math.abs(p.mv-c.mv)<=5&&Math.abs(p.cero-c.cero)<=.5);
  return v.length?' · tu dato: '+v.map(p=>fmt(Math.abs(p.er),2)+(p.er>=0?' ↓':' ↑')).join(', '):''}
 function apTexto(){if(!AP.listo||!AP.res)return AP.err?'Aprendizaje: error ('+AP.err+')':'Aprendizaje: calculando…';const R=AP.res,p=[];
@@ -329,9 +373,31 @@ function apPalabras(k,f){const b=f.coef,sig=!isFinite(f.p)?'':f.p<.05?' (claro)'
   cd:'el arrastre real es '+fmt(Math.abs(b*10),1)+' % '+mm(b,'mayor','menor')+' que la curva',temp:'la velocidad cambia '+fmt(b,2)+' fps por cada 1 °C ('+fmt(b*10,1)+' fps cada 10 °C)',
   hr:'10 puntos de humedad cambian el arrastre '+fmt(b*10,1)+' % además de la física',pres:'10 hPa cambian el arrastre '+fmt(b*10,1)+' % además de la física',
   alt:'100 m de altitud cambian el arrastre '+fmt(b*10,1)+' % además de la física',wv:'el viento real empuja '+fmt(Math.abs(b)*100,0)+' % '+mm(b,'más','menos')+' que el calculado',
-  wg:'la deriva por giro real es '+fmt(Math.abs(b)*100,0)+' % '+mm(b,'mayor','menor')+' que la calculada',wvt:'el efecto del viento cambia '+fmt(b*100,0)+' % cada 10 °C'}[k]+sig}
+  wg:'la deriva por giro real es '+fmt(Math.abs(b)*100,0)+' % '+mm(b,'mayor','menor')+' que la calculada',wvt:'el efecto del viento cambia '+fmt(b*100,0)+' % cada 10 °C',sh:'la altura de mira efectiva es '+fmt(Math.abs(b),2)+' cm '+mm(b,'mayor','menor')+' (montura, válvula o paralaje)',p_cte:'desde la mantención la mira quedó corrida '+fmt(b,2)+' MOA',p_v:'desde la mantención el balín sale '+fmt(Math.abs(b),1)+' fps '+mm(b,'más','menos')+' rápido',p_sh:'desde la mantención la altura efectiva cambió '+fmt(b,2)+' cm'}[k]+sig}
+// curva media "ceteris paribus": misma temperatura, presion, humedad y altitud (las medias de tus tiros), solo cambia lo que se compara
+function curvaCP(R,cond,post){let c;try{c=readCfg()}catch(e){return null}const M=R.v;
+ return[25,50,75,100,125,150,200,250,300].map(d=>{const cc={d,mv:c.mv,cero:c.cero,sh:c.sh,alt:cond.alt,temp:cond.temp,pres:cond.pu,pu:cond.pu,hr:cond.hr,viento:0,dir:90,giro:c.giro,post},r=rasgos(cc);
+  let p=0;if($('apr').checked&&M.ok&&M.lz&&M.lz.tipo==='lasso'){const P=x=>M.lz.pred(M.fin.map(f=>f[3](x[0],x[1],R.m)).slice(1));p=P([r,cc]);
+   if(+$('prio').value){const c0=Object.assign({},cc,{d:c.cero});p-=P([rasgos(c0),c0])}}
+  return[d,r.eb+p]})}
+function informeCP(R){if(!R.v||!R.v.ok)return'';let h='';const mt=R.mant,m=R.m;
+ const fila=(t,A,B)=>'<tr><td>'+t+'</td>'+A.map((a,i)=>'<td>'+fmt(B?B[i][1]-a[1]:a[1],2)+'</td>').join('')+'</tr>';
+ // 1) mantencion
+ if(mt&&mt.fase!=='ninguna'){h+='<h3>Mantención del '+mt.f.slice(0,10)+(mt.nota?' · '+mt.nota:'')+'</h3>';
+  if(mt.fase==='asentando')h+='<p class="small">Asentando el rifle: '+mt.n+' de '+mt.k.asent+' tiros de asentamiento (no se usan para la curva).</p>';
+  else if(mt.fase==='esperando')h+='<p class="small">Esperando datos: '+mt.nu+' de '+mt.k.nest+' tiros útiles, en '+mt.dist+' distancias (se necesitan 2 o más). Mientras tanto, los tiros de antes de la mantención pesan la mitad.</p>';
+  else{const A=curvaCP(R,m,0),B=curvaCP(R,m,1);if(A&&B){const big=A.map((a,i)=>[a[1],B[i][1]]).filter(([a])=>Math.abs(a)>3),pct=big.length?big.reduce((s,[a,b])=>s+(b-a)/a,0)/big.length*100:0;
+   const usa=R.v.lz&&R.v.lz.tipo==='lasso'&&R.v.fin.some(f=>f[0].startsWith('p_')),pm=R.v.mco?R.v.fin.map((f,i)=>f[0].startsWith('p_')?apPalabras(f[0],R.v.mco.filas[i]):null).filter(Boolean):[];
+   if(!usa||Math.abs(pct)<.05)h+='<p class="small"><b>Con tus datos todavía no se distingue un cambio de la curva por la mantención</b> (la validación del Lasso lo deja en 0). '+(pm.length?'MCO, solo como indicio: '+pm.join('; ')+'.':'')+' Registra más tiros a varias distancias.</p>';
+   else h+='<p class="small"><b>La curva cambió en promedio '+(pct>=0?'+':'')+fmt(pct,1)+' %</b> desde la mantención, ceteris paribus: misma temperatura ('+fmt(m.temp,1)+' °C), presión ('+fmt(m.pu,0)+' hPa), humedad ('+fmt(m.hr,0)+' %) y altitud. Caída en MOA (+ = hacia arriba en la torreta):</p><div class="sc"><table><tr><th>yd</th>'+A.map(a=>'<th>'+a[0]+'</th>').join('')+'</tr>'+fila('Antes',A)+fila('Ahora',B)+fila('Cambio',A,B)+'</table></div>'}}}
+ // 2) tendencias por condiciones (ceteris paribus: se mueve una sola cosa)
+ const base=curvaCP(R,m,mt&&mt.fase==='nueva'?1:0);if(!base)return h;
+ h+='<h3>Tu curva media y cómo cambia con el día</h3><p class="small">Curva media con '+fmt(m.temp,1)+' °C, '+fmt(m.pu,0)+' hPa y '+fmt(m.hr,0)+' % de humedad. Abajo, cuánto cambia la caída si cambia solo una cosa (física + lo aprendido de tus tiros). Presión y altitud van juntas: se usa la presión.</p><div class="sc"><table><tr><th>yd</th>'+base.map(a=>'<th>'+a[0]+'</th>').join('')+'</tr>'+fila('Media',base);
+ for(const[t,dc]of[['+10 °C',{temp:m.temp+10}],['−10 °C',{temp:m.temp-10}],['+10 hPa',{pu:m.pu+10}],['−10 hPa',{pu:m.pu-10}],['+20 % hum.',{hr:Math.min(100,m.hr+20)}]]){const C=curvaCP(R,Object.assign({},m,dc),mt&&mt.fase==='nueva'?1:0);if(C)h+=fila(t,base,C)}
+ return h+'</table></div>'}
 function verModelo(){const R=AP.res,el=$('mb');if(!AP.listo||!R){el.innerHTML='<p>'+apTexto()+'</p>';$('vMod').classList.add('on');return}
  let h='<p class="small">Tiros usados: caída '+R.nv+' · lateral '+R.nl+' (sin el tiro a la distancia de cero). Promedio: '+fmt(R.m.temp,1)+' °C · '+fmt(R.m.hr,0)+' % humedad · '+fmt(R.m.pu,0)+' hPa · '+fmt(R.m.alt,0)+' m.<br>Base: curva CFD calibrada (arrastre ×'+fmt(AJ.factor_cd,4)+') con el aire de cada tiro. Residuo = lo que corregiste − lo que predijo la física.</p>';
+ h+=informeCP(R);
  for(const[e,t]of[['v','1 · Caída (vertical)'],['l','2 · Lateral (viento y giro)']]){const M=R[e];h+='<h3>'+t+'</h3>';if(!M.ok){h+='<p class="small">'+M.motivo+'</p>';continue}
   if(M.mco){h+='<p class="small">MCO · n = '+M.mco.n+' · R² = '+fmt(M.mco.r2,2)+' · error típico '+fmt(M.mco.rmse,2)+' MOA</p><div class="sc"><table><tr><th style="text-align:left">Variable</th><th>Efecto</th><th>±</th><th>p</th></tr>';
    M.fin.forEach((d,i)=>{const f=M.mco.filas[i];h+='<tr><td style="text-align:left;white-space:normal">'+d[1]+'<br><span class="small">'+d[2]+'</span></td><td>'+fmt(f.coef,3)+'</td><td>'+fmt(f.se,3)+'</td><td>'+(isFinite(f.p)?fmt(f.p,3):'–')+'</td></tr>'});
@@ -414,7 +480,7 @@ function compute(){
   if((c.viento||c.peak)&&Math.abs(c.fv-1)<1e-9)av+=(av?' ':'')+'Viento sin calibrar (factor 1,00).';
   $('oAviso').textContent=av;$('oApr').textContent=apTexto()+(AP.listo&&(r.ae||r.al)?' · aplicado aquí: caída '+fmt(r.ae,2)+' · lateral '+fmt(r.al,2)+' MOA':'');U={c,r,rp,rb,bj,bEst,dyd,dyh,rho:T.t0.rho,p:T.t0.p/100}
  }catch(e){U=null;$('oAviso').textContent='Revisa los datos: deben ser números.';$('mt').innerHTML=''}
- updPred();match();zAire();blanco();vistaViento();if(U)resAire(U.c,{t0:{rho:U.rho,p:U.p*100}});else if($('oAireRes'))$('oAireRes').textContent='';ls.set('slug217_cfg',cfg())}
+ updPred();match();zAire();blanco();vistaViento();try{vistaMant()}catch(e){}if(U)resAire(U.c,{t0:{rho:U.rho,p:U.p*100}});else if($('oAireRes'))$('oAireRes').textContent='';ls.set('slug217_cfg',cfg())}
 function predLat(){if(!U)return null;if($('uso').value==='Peak')return U.rp?[U.rp,U.c.peak,'Peak']:null;if($('uso').value==='Baja')return U.rb?[U.rb,U.bj,'Baja']:null;return[U.r,U.c.viento,U.c.viento?'Media':'Sin viento']}
 function updPred(){if(!U){$('pE').textContent='–';$('pL').textContent='–';return}
  $('pE').textContent=fmt(alClick(U.r.vert,U.c.clic),2)+' MOA '+(U.r.vert<0?'ABAJO':'ARRIBA');const p=predLat();$('pL').textContent=p?latTxt(p[0].lat,U.c.clic):'sin ese viento'}
@@ -444,7 +510,7 @@ function guardar(){const msg=$('msg');if(!U){msg.textContent='Completa datos vá
 // ===== Exportar a la calculadora ESP32: genera calibracion.h con la fisica calibrada, tu rifle y lo aprendido =====
 function calibracionH(){const c=readCfg(),q=x=>Number.isFinite(x)?String(+x.toPrecision(10)):'0',arr=a=>a.length?a.map(q).join(', '):'0',
  n=new Date(),z=x=>String(x).padStart(2,'0'),gen=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+' '+z(n.getHours())+':'+z(n.getMinutes());
- const RG={v:'R_V',cd:'R_CD',temp:'R_TEMP',hr:'R_HR',pres:'R_PRES',alt:'R_ALT',wv:'R_WV',wg:'R_WG',wvt:'R_WVT',cte:'R_CTE'};
+ const RG={p_cte:'R_PCTE',p_v:'R_PV',p_sh:'R_PSH',sh:'R_SH',v:'R_V',cd:'R_CD',temp:'R_TEMP',hr:'R_HR',pres:'R_PRES',alt:'R_ALT',wv:'R_WV',wg:'R_WG',wvt:'R_WVT',cte:'R_CTE'};
  const R=AP.res,usa=AP.listo&&$('apr').checked&&R;let h='';
  const las=(e,nm)=>{const M=usa&&R[e]&&R[e].ok&&R[e].lz&&R[e].lz.tipo==='lasso'?R[e]:null;
   if(!M){h+='static const bal::Rasgo '+nm+'_R[] = {bal::R_CTE};\nstatic const bal::real '+nm+'_W[] = {0}, '+nm+'_MU[] = {0}, '+nm+'_SD[] = {0};\n';return'{false, 0, '+nm+'_R, '+nm+'_W, '+nm+'_MU, '+nm+'_SD, 0}'}
@@ -452,10 +518,10 @@ function calibracionH(){const c=readCfg(),q=x=>Number.isFinite(x)?String(+x.toPr
   h+='static const bal::Rasgo '+nm+'_R[] = {'+(f.length?f.join(', '):'bal::R_CTE')+'};\nstatic const bal::real '+nm+'_W[] = {'+arr(L.w)+'}, '+nm+'_MU[] = {'+arr(L.mu)+'}, '+nm+'_SD[] = {'+arr(L.sd)+'};\n';
   return'{true, '+f.length+', '+nm+'_R, '+nm+'_W, '+nm+'_MU, '+nm+'_SD, '+q(L.ym)+'}'};
  const cv=las('v','CV'),cl=las('l','CL'),mo=+$('prio').value,useL=AP.listo&&$('apr').checked;
- const loc=(mo&&AP.loc?AP.loc:[]).filter(p=>!(p.fh<'2026-10-26'||Math.abs(p.cero-c.cero)>.5||Math.abs(p.sh-c.sh)>.05));
- h+='static const bal::PuntoLocal LOC[] = {'+(loc.length?loc.map(p=>'{'+q(p.d)+', '+q(p.mv)+', '+q(useL?p.rl:p.r0)+'}').join(', '):'{0, 0, 0}')+'};\n';
+ const loc=[];   // v8.6: sin correcciones locales (la prioridad pesa en el ajuste global)   // v8.5: nodos ya agrupados (distancia, residuo); la ESP32 interpola en linea recta
+ h+='static const bal::PuntoLocal LOC[] = {'+(loc.length?loc.map(p=>'{'+q(p.d)+', 0, '+q(p.r)+'}').join(', '):'{0, 0, 0}')+'};\n';
  const m=usa?R.m:{temp:0,hr:0,pu:0,alt:0},giro=c.giro==='Derecha'?1:c.giro==='No considerar'?2:0;
- return '// calibracion.h · generado por la app slug217 '+'v8.3'+' el '+gen+' · '+REG.length+' tiros registrados\n'+
+ return '// calibracion.h · generado por la app slug217 '+'v8.7'+' el '+gen+' · '+REG.length+' tiros registrados\n'+
  '// NO editar a mano: se vuelve a generar con el boton "Exportar a la calculadora (ESP32)" de la app.\n#pragma once\n#include "balistica.h"\nnamespace cal {\n'+
  'static const bal::real MACH[] = {'+arr(MACH)+'};\nstatic const bal::real CD[] = {'+arr(CD)+'};\n'+
  'static const bal::Proyectil PROY = {38, 5.5, '+MACH.length+', MACH, CD, '+q(AJ.factor_cd)+', '+q(AJ.mv_referencia_fps)+', '+q(AJ.mv_efectiva_fps)+', '+q(SG)+', '+q(LC)+'};\n'+h+
@@ -469,16 +535,44 @@ async function exportarESP32(){let txt;try{txt=calibracionH()}catch(e){$('msg').
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
  $('msg').textContent='calibracion.h listo: cópialo a la carpeta src del programa de la ESP32 y vuelve a cargarlo.'}
+// ===== Estimar velocidad con varias distancias (v8.5) =====
+// Minimos cuadrados sobre la velocidad con el modelo fisico puro (sin lo aprendido). Si un punto queda a mas de 1 MOA
+// de cualquier curva posible, se marca como "no calza" y se saca, y se vuelve a ajustar: asi un dato malo (paralaje,
+// lectura) no tuerce la curva. La velocidad mueve poco la caida dentro de ~70 yd; los puntos lejanos son los que la definen.
+let VPTS=null;
+function velPorPuntos(){const o=$('zPtsOut');let c;try{c=readCfg()}catch(e){o.textContent='Revisa los datos del rifle y del aire.';return}
+ const pts=String($('zPts').value).split(/[\s;]+/).map(t=>t.split(':')).filter(a=>a.length===2).map(([d,v])=>({d:num(d),y:num(v)})).filter(p=>isFinite(p.d)&&isFinite(p.y)&&p.d>0&&Math.abs(p.d-c.cero)>.5);
+ if(!pts.length){o.textContent='Escribe al menos un punto, ej. 100:-13,25';return}
+ const ve=(mv,d)=>{const cc=Object.assign({},c,{mv});return solve(cc,0,d*YD).vert},err=(mv,P)=>P.reduce((s,p)=>s+(ve(mv,p.d)-p.y)**2,0);
+ const fit=P=>{let a=800,b=1200;const g=(Math.sqrt(5)-1)/2;let x1=b-g*(b-a),x2=a+g*(b-a),f1=err(x1,P),f2=err(x2,P);
+  for(let k=0;k<30;k++){if(f1<f2){b=x2;x2=x1;f2=f1;x1=b-g*(b-a);f1=err(x1,P)}else{a=x1;x1=x2;f1=f2;x2=a+g*(b-a);f2=err(x2,P)}}return(a+b)/2};
+ let usa=pts.slice(),mv=fit(usa);const fuera=[];
+ while(usa.length>1){let w=null,m=0;for(const p of usa){const r=Math.abs(ve(mv,p.d)-p.y);if(r>m){m=r;w=p}}if(m<=1)break;fuera.push(w);usa=usa.filter(p=>p!==w);mv=fit(usa)}
+ mv=Math.round(mv);VPTS=mv;
+ let h='<p><b>Velocidad estimada: '+mv+' fps</b> (con '+usa.length+' de '+pts.length+' puntos). Tienes '+fmt(c.mv,0)+' fps puesto.</p><table><tr><th>yd</th><th>Tu corrección</th><th>Curva '+mv+' fps</th><th>Diferencia</th><th></th></tr>';
+ for(const p of pts.sort((a,b)=>a.d-b.d)){const v=ve(mv,p.d),df=p.y-v,bad=fuera.includes(p);
+  h+='<tr><td>'+fmt(p.d,0)+'</td><td>'+fmt(Math.abs(p.y),2)+(p.y<0?' ↓':' ↑')+'</td><td>'+fmt(Math.abs(v),2)+(v<0?' ↓':' ↑')+'</td><td>'+(df>=0?'+':'')+fmt(df,2)+'</td><td>'+(bad?'✗ no calza':'✓')+'</td></tr>'}
+ h+='</table>';
+ if(fuera.length)h+='<p class="warn">Los puntos marcados ✗ quedan a más de 1 MOA de <b>cualquier</b> curva física con cero a '+fmt(c.cero,0)+' yd, así que no se usaron. Suele ser paralaje (mira no enfocada a esa distancia), lectura del grupo o un tiro suelto: vuelve a medirlos.</p>';
+ h+='<button id="bUsaVel" style="width:100%">Usar '+mv+' fps y curva física (prioridad a mis tiros: No)</button>';
+ o.innerHTML=h;$('bUsaVel').onclick=()=>{$('mv').value=String(VPTS);$('prio').value='0';ls.set('slug217_prio',0);apActualizar();compute();ls.set('slug217_cfg',cfg());o.insertAdjacentHTML('beforeend','<p class="small">Listo: velocidad '+VPTS+' fps y curva física. Para volver a pegar la curva a tus tiros, sube la prioridad otra vez.</p>')}}
+function vistaMant(){const L=mantList(),k=mantCfg(),R=AP.res,mt=R&&R.mant;$('mAs').value=k.asent;$('mNe').value=k.nest;
+ $('oMant').innerHTML=L.length?L.map((x,i)=>x.f.slice(0,16)+(x.nota?' · '+x.nota:'')+' <a href="#" data-i="'+i+'">quitar</a>').join('<br>')+(mt&&mt.fase&&mt.fase!=='ninguna'?'<br><b>'+{asentando:'Asentando ('+mt.n+'/'+k.asent+' tiros)',esperando:'Esperando datos ('+mt.nu+'/'+k.nest+' tiros, '+mt.dist+' distancias)',nueva:'Curva nueva estimada · mira «Ver modelo»'}[mt.fase]+'</b>':''):'Sin mantenciones registradas.';
+ $('oMant').querySelectorAll('a').forEach(a=>a.onclick=ev=>{ev.preventDefault();const L2=mantList();L2.splice(+a.dataset.i,1);ls.set('slug217_mant',L2);apActualizar();compute();vistaMant()})}
+function registrarMant(){const n=new Date(),z=x=>String(x).padStart(2,'0'),f=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate())+' '+z(n.getHours())+':'+z(n.getMinutes())+':'+z(n.getSeconds());
+ const fv=$('mFecha').value,ff=fv?fv.replace('T',' ')+(fv.length<=16?':00':''):f,L=mantList();L.push({f:ff,nota:$('mNota').value.trim()});ls.set('slug217_mant',L);$('mNota').value='';$('mFecha').value='';apActualizar();compute();vistaMant();sincronizar(false)}
 function cnt(){$('bReg').textContent='Registro ('+REG.length+')'}
 function csv(){return'\ufeff'+COLS.join(';')+'\n'+REG.map(f=>COLS.map(k=>f[k]??'').join(';')).join('\n')+'\n'}
 async function exportar(){if(!REG.length){$('msg').textContent='Aún no hay tiros guardados.';return}
  const d=new Date().toISOString().slice(0,10),file=new File([csv()],'registro_tiros_'+d+'.csv',{type:'text/csv'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
-function importar(txt){const L=txt.replace(/^\ufeff/,'').split(/\r?\n/).filter(x=>x.trim());if(L.length<2)return 0;const h=L[0].split(';');let n=0;
- const have=new Set(REG.map(f=>f.fecha_hora+f.distancia_yd));
- for(const l of L.slice(1)){const v=l.split(';'),f={};h.forEach((k,i)=>f[k]=v[i]??'');if(!f.fecha_hora||have.has(f.fecha_hora+f.distancia_yd))continue;if(String(f.giro_canon).trim()==='Derecha'){f.giro_canon='Izquierda';f.notas=(f.notas?f.notas+' | ':'')+'giro corregido a Izquierda (cañón 1:16 izq.)'}REG.push(f);have.add(f.fecha_hora+f.distancia_yd);n++}
- REG.sort((a,b)=>a.fecha_hora<b.fecha_hora?-1:1);ls.set('slug217_registro',REG);cnt();apActualizar();compute();sincronizar(false);return n}
+const clave=f=>f.fecha_hora+'|'+f.distancia_yd,borrados=()=>new Set(ls.get('slug217_borrados')||[]);
+function fusionar(txt){const L=String(txt||'').replace(/^\ufeff/,'').split(/\r?\n/).filter(x=>x.trim());if(L.length<2)return 0;const h=L[0].split(';');let n=0;
+ const have=new Set(REG.map(f=>f.fecha_hora+f.distancia_yd)),bor=borrados();
+ for(const l of L.slice(1)){const v=l.split(';'),f={};h.forEach((k,i)=>f[k]=v[i]??'');if(!f.fecha_hora||have.has(f.fecha_hora+f.distancia_yd)||bor.has(clave(f)))continue;if(String(f.giro_canon).trim()==='Derecha'){f.giro_canon='Izquierda';f.notas=(f.notas?f.notas+' | ':'')+'giro corregido a Izquierda (cañón 1:16 izq.)'}REG.push(f);have.add(f.fecha_hora+f.distancia_yd);n++}
+ REG.sort((a,b)=>a.fecha_hora<b.fecha_hora?-1:1);ls.set('slug217_registro',REG);return n}
+function importar(txt){const n=fusionar(txt);cnt();apActualizar();compute();sincronizar(false);return n}
 // ===== Compartir datos: sube el registro a GitHub (API de contenidos) para que Claude lo lea =====
 function b64(t){const b=new TextEncoder().encode(t);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(x)}
 async function ghPut(path,texto,msg){const tok=ls.get('slug217_ghtok'),repo=ls.get('slug217_ghrepo')||'ismitas/slug217';if(!tok)throw new Error('falta el token');
@@ -487,17 +581,38 @@ async function ghPut(path,texto,msg){const tok=ls.get('slug217_ghtok'),repo=ls.g
  if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GitHub '+g.status+(g.status===401?' (token inválido o vencido)':g.status===403?' (el token no tiene permiso de escritura)':''));
  const r=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify(Object.assign({message:msg,content:b64(texto)},sha?{sha}:{}))});
  if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error('GitHub '+r.status+' '+(j.message||''))}}
+async function ghGet(path){const tok=ls.get('slug217_ghtok'),repo=ls.get('slug217_ghrepo')||'ismitas/slug217';
+ const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path+'?t='+Date.now(),{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'},cache:'no-store'});
+ if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status+(r.status===401?' (token inválido o vencido)':''));return await r.text()}
 let SYNC=false;
+// Memoria compartida: el registro vive en GitHub (datos/registro_tiros.csv). Cada copia de la app (ícono, Safari, PC)
+// baja lo que hay, lo junta con lo suyo (sin duplicar y respetando lo borrado) y sube el resultado.
 async function sincronizar(manual){const o=$('oSync');if(!ls.get('slug217_ghtok')){if(manual)o.textContent='Pega primero tu token.';estadoSync();return}
  if(!manual&&ls.get('slug217_ghauto')===false){estadoSync();return}
- if(!navigator.onLine){ls.set('slug217_ghpend',true);o.textContent='Sin señal: queda pendiente y se sube cuando vuelva internet.';estadoSync();return}
- if(SYNC)return;SYNC=true;o.textContent='Subiendo…';
- try{await ghPut('datos/registro_tiros.csv',csv(),'Registro: '+REG.length+' tiros');
-  await ghPut('datos/config.json',JSON.stringify({version:'v8.3',subido:new Date().toISOString(),n_tiros:REG.length,cfg:cfg(),ajuste:AJ},null,1),'Configuración actual');
-  ls.set('slug217_ghpend',false);ls.set('slug217_ghult',new Date().toLocaleString('es-CL'));o.textContent='Listo: '+REG.length+' tiros subidos ('+ls.get('slug217_ghult')+').'}
- catch(e){ls.set('slug217_ghpend',true);o.textContent='No se pudo subir: '+e.message+'. Queda pendiente.'}
+ if(!navigator.onLine){ls.set('slug217_ghpend',true);o.textContent='Sin señal: queda pendiente y se junta cuando vuelva internet.';estadoSync();return}
+ if(SYNC)return;SYNC=true;o.textContent='Sincronizando…';
+ try{const n0=REG.length;
+  // 1) borrados de todas las copias
+  let bj=null;try{bj=await ghGet('datos/borrados.json')}catch(e){}
+  const remB=bj?JSON.parse(bj):[],bor=new Set([...(ls.get('slug217_borrados')||[]),...remB]);ls.set('slug217_borrados',[...bor]);
+  REG=REG.filter(f=>!bor.has(clave(f)));
+  // 1b) mantenciones de todas las copias
+  try{const mj=await ghGet('datos/mantenciones.json'),rm=mj?JSON.parse(mj):[],loc=mantList(),k=new Set(loc.map(x=>x.f)),U=loc.concat(rm.filter(x=>!k.has(x.f)));
+   if(U.length!==loc.length){ls.set('slug217_mant',U);apActualizar()}if(U.length!==rm.length)await ghPut('datos/mantenciones.json',JSON.stringify(U),'Mantenciones del rifle')}catch(e){}
+  // 2) tiros de todas las copias
+  const remoto=await ghGet('datos/registro_tiros.csv'),nuevos=fusionar(remoto);ls.set('slug217_registro',REG);
+  if(nuevos||REG.length!==n0){cnt();apActualizar();compute()}
+  // 3) subir solo si hay algo distinto
+  const mio=csv();let subio=false;
+  if((remoto||'').replace(/^\ufeff/,'').trim()!==mio.replace(/^\ufeff/,'').trim()){await ghPut('datos/registro_tiros.csv',mio,'Registro: '+REG.length+' tiros');subio=true;
+   await ghPut('datos/config.json',JSON.stringify({version:'v8.7',subido:new Date().toISOString(),n_tiros:REG.length,cfg:cfg(),ajuste:AJ},null,1),'Configuración actual')}
+  if(bor.size>remB.length)await ghPut('datos/borrados.json',JSON.stringify([...bor]),'Tiros borrados');
+  ls.set('slug217_ghpend',false);ls.set('slug217_ghult',new Date().toLocaleString('es-CL'));
+  o.textContent='Al día: '+REG.length+' tiros'+(nuevos?' ('+nuevos+' nuevos desde otra copia)':'')+(subio?' · subido':'')+' · '+ls.get('slug217_ghult');
+  if(nuevos)$('msg').textContent=nuevos+' tiro(s) nuevos llegaron de la memoria compartida. Modelo actualizado.'}
+ catch(e){ls.set('slug217_ghpend',true);o.textContent='No se pudo sincronizar: '+e.message+'. Queda pendiente.'}
  SYNC=false;estadoSync()}
-function estadoSync(){const t=ls.get('slug217_ghtok');$('bSync').textContent='Compartir datos con Claude'+(t?(ls.get('slug217_ghpend')?' · pendiente':ls.get('slug217_ghult')?' · al día':''):'')}
+function estadoSync(){const t=ls.get('slug217_ghtok');$('bSync').textContent='Memoria compartida (GitHub)'+(t?(ls.get('slug217_ghpend')?' · pendiente':ls.get('slug217_ghult')?' · al día':''):'')}
 function cerrar(){document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))}
 function tabla(){if(!U){$('msg').textContent='Completa datos válidos primero.';return}const c=U.c,T=trays(c,c.viento);
  $('tTit').textContent='Viento baja '+(U.bj!=null?fmt(U.bj,0):'–')+' / media '+fmt(c.viento,0)+' / alta '+fmt(c.peak,0)+' km/h desde '+fmt(c.dir,0)+'°, factor '+fmt(c.fv,2)+'. Corrección en MOA al click; lado = hacia dónde girar.';
@@ -639,16 +754,16 @@ function vistaViento(){const m=$('fuente').value==='mira';$('pAnem').hidden=m;$(
 function zAire(){const e=$('zAire');if(!e)return;try{const c=readCfg(),P=c.pres||atm(c.alt,c.temp,null,c.hr).p/100;e.innerHTML='Usando: '+fmt(c.alt,0)+' m · '+fmt(P,0)+' hPa '+(c.pres?'(escrita/online)':'(estimada de altitud)')+' · '+fmt(c.temp,1)+' °C · '+fmt(c.hr,0)+' % · velocidad '+fmt(c.mv,0)+' fps';document.querySelectorAll('.zC').forEach(z=>z.textContent=fmt(c.cero,0));
  $('pres').placeholder=c.pres?'':'≈ '+fmt(atm(c.alt,c.temp,null,c.hr).p/100,0)+' (altitud)'}catch(x){e.textContent='Revisa los datos de arma y aire.'}}
 (function init(){REG=ls.get('slug217_registro')||[];migrar();const s=Object.assign({},DEF,ls.get('slug217_cfg')||{});for(const k in DEF)$(k).value=s[k];cnt();
- $('apr').checked=ls.get('slug217_apr')!==false;const pz=ls.get('slug217_prio');if(pz!==null)$('prio').value=String(pz);$('prio').addEventListener('change',()=>{ls.set('slug217_prio',+$('prio').value);compute()});$('apr').addEventListener('change',()=>{ls.set('slug217_apr',$('apr').checked);compute()});$('bMod').onclick=verModelo;
- let t;document.querySelectorAll('input,select').forEach(e=>{if(!/^(ok|v[EL]|s[EL]|notas|fImp|apr|rMir|nGr)/.test(e.id)&&!/^(lect|lugar|lfecha|lhora|lugares|mDist|z|bk|gh)/.test(e.id))e.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(compute,200)})});
+ $('apr').checked=ls.get('slug217_apr')!==false;const pz=ls.get('slug217_prio');if(pz!==null)$('prio').value=String(pz);$('prio').addEventListener('change',()=>{ls.set('slug217_prio',+$('prio').value);apActualizar();compute()});$('apr').addEventListener('change',()=>{ls.set('slug217_apr',$('apr').checked);compute()});$('bMod').onclick=verModelo;
+ let t;document.querySelectorAll('input,select').forEach(e=>{if(!/^(ok|v[EL]|s[EL]|notas|fImp|apr|rMir|nGr)/.test(e.id)&&!/^(lect|lugar|lfecha|lhora|lugares|mDist|z|bk|gh|mNota|mAs|mNe|mFecha)/.test(e.id))e.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(compute,200)})});
  $('uso').addEventListener('change',updPred);$('okE').onchange=()=>togg('E');$('okL').onchange=()=>togg('L');
  $('mDist').value=ls.get('slug217_match')||'';$('mDist').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(match,250)});
  $('lect').addEventListener('input',lecturas);$('bLect').onclick=usarLect;$('bGps').onclick=aquiAhora;$('bPrep').onclick=preparar;$('bUsarL').onclick=usarLugar;$('bBorL').onclick=borrarLugar;$('lfecha').value=hoy();lugPintar();
  $('zRef').value=ls.get('slug217_zref')||fmt(AJ.mv_referencia_fps,0);$('zRef').addEventListener('change',()=>ls.set('slug217_zref',$('zRef').value));$('bCero').onclick=cambioCero;
  {const B=ls.get('slug217_mov');if(B){$('bkMoa').value=B.m||'';$('bkT').value=B.t||'';$('bkDir').value=B.d||'RL';$('bkLag').value=B.l||''}['bkMoa','bkT','bkDir','bkLag'].forEach(i=>$(i).addEventListener('input',blanco));$('bkDir').addEventListener('change',blanco)}
- $('guardar').onclick=guardar;$('bTabla').onclick=tabla;$('bReg').onclick=verReg;$('bExp').onclick=exportar;$('bEsp').onclick=exportarESP32;$('bImp').onclick=()=>$('fImp').click();
+ $('guardar').onclick=guardar;$('bTabla').onclick=tabla;$('bReg').onclick=verReg;$('bExp').onclick=exportar;$('bEsp').onclick=exportarESP32;$('bMant').onclick=registrarMant;$('mAs').onchange=()=>{ls.set('slug217_mant_asent',+$('mAs').value||0);apActualizar();compute();vistaMant()};$('mNe').onchange=()=>{ls.set('slug217_mant_nest',+$('mNe').value||6);apActualizar();compute();vistaMant()};$('bVelPts').onclick=velPorPuntos;$('bImp').onclick=()=>$('fImp').click();
  $('fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=importar(await f.text());$('msg').textContent=n+' tiros nuevos importados.';e.target.value=''};
- $('bDel').onclick=()=>{if(REG.length&&confirm('¿Borrar el último tiro? No se puede deshacer.')){REG.pop();ls.set('slug217_registro',REG);cnt();apActualizar();compute();verReg();sincronizar(false)}};
+ $('bDel').onclick=()=>{if(REG.length&&confirm('¿Borrar el último tiro? No se puede deshacer.')){const b=borrados();b.add(clave(REG[REG.length-1]));ls.set('slug217_borrados',[...b]);REG.pop();ls.set('slug217_registro',REG);cnt();apActualizar();compute();verReg();sincronizar(false)}};
  $('bSync').onclick=()=>{$('ghTok').value=ls.get('slug217_ghtok')||'';$('ghRepo').value=ls.get('slug217_ghrepo')||'ismitas/slug217';$('ghAuto').checked=ls.get('slug217_ghauto')!==false;
   $('oSync').textContent=ls.get('slug217_ghult')?'Última subida: '+ls.get('slug217_ghult')+(ls.get('slug217_ghpend')?' · hay cambios pendientes':''):'Aún no se ha subido nada.';$('vSync').classList.add('on')};
  $('ghTok').addEventListener('change',()=>{const v=$('ghTok').value.trim();ls.set('slug217_ghtok',v||null);estadoSync()});
@@ -656,7 +771,7 @@ function zAire(){const e=$('zAire');if(!e)return;try{const c=readCfg(),P=c.pres|
  $('ghAuto').addEventListener('change',()=>ls.set('slug217_ghauto',$('ghAuto').checked));
  $('bSyncYa').onclick=()=>{const v=$('ghTok').value.trim();if(v)ls.set('slug217_ghtok',v);ls.set('slug217_ghrepo',$('ghRepo').value.trim()||'ismitas/slug217');sincronizar(true)};
  $('bSyncOlv').onclick=()=>{try{localStorage.removeItem('slug217_ghtok')}catch(e){}$('ghTok').value='';$('oSync').textContent='Token borrado de este teléfono.';estadoSync()};
- window.addEventListener('online',()=>{if(ls.get('slug217_ghpend'))sincronizar(false)});estadoSync();
- compute();setTimeout(()=>{apActualizar();compute();if(ls.get('slug217_ghpend'))sincronizar(false)},50);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ window.addEventListener('online',()=>sincronizar(false));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincronizar(false)});setInterval(()=>{if(document.visibilityState==='visible')sincronizar(false)},60000);estadoSync();
+ compute();setTimeout(()=>{apActualizar();compute();sincronizar(false)},50);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script></body></html>

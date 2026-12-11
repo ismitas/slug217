@@ -1,4 +1,4 @@
-const V="slug217-v3",F=["./","index.html"];
+const V="slug217-v13",F=["./","index.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Con internet: trae la version nueva y la guarda. Sin internet: usa la guardada. El clima online (otro sitio) no se guarda aqui.
